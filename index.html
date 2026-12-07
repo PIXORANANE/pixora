@@ -23,6 +23,7 @@
 <script>
 const canvas=document.getElementById('map'),ctx=canvas.getContext('2d'),fileInput=document.getElementById('file'),status=document.getElementById('status'),countryInfo=document.getElementById('countryInfo'),countryName=document.getElementById('countryName');
 let features=[],scale=1,offsetX=0,offsetY=0,selected=null,drag=false,lastX=0,lastY=0,baseScale=1,selectedCountryName='';
+let mapPixels = {};  
 function resize(){const r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);draw()}window.addEventListener('resize',resize);
 function coordsOfGeom(g,out=[]){if(!g)return out;const c=g.coordinates;if(g.type==='Polygon')c.forEach(r=>r.forEach(p=>out.push(p)));else if(g.type==='MultiPolygon')c.forEach(poly=>poly.forEach(r=>r.forEach(p=>out.push(p))));else if(g.type==='GeometryCollection')g.geometries.forEach(x=>coordsOfGeom(x,out));return out}
 function pathGeom(g){if(!g)return;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];for(const poly of polys){for(const ring of poly){if(!ring.length)continue;ctx.beginPath();ring.forEach((p,i)=>{const x=offsetX+p[0]*scale,y=offsetY-p[1]*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fill();ctx.stroke()}}}
